@@ -1,0 +1,106 @@
+{
+    "id": "student-management",
+    "realm": "student-management",
+    "enabled": true,
+    "sslRequired": "none",
+    "registrationAllowed": false,
+    "loginWithEmailAllowed": true,
+    "duplicateEmailsAllowed": false,
+    "resetPasswordAllowed": false,
+    "editUsernameAllowed": false,
+    "bruteForceProtected": true,
+    "roles": {
+        "realm": [
+            {
+                "name": "ADMIN",
+                "description": "Administrator role"
+            },
+            {
+                "name": "TEACHER",
+                "description": "Teacher role"
+            },
+            {
+                "name": "STUDENT",
+                "description": "Student role"
+            }
+        ]
+    },
+    "clients": [
+        {
+            "clientId": "student-management-client",
+            "enabled": true,
+            "publicClient": false,
+            "secret": "student-management-secret",
+            "directAccessGrantsEnabled": true,
+            "standardFlowEnabled": true,
+            "implicitFlowEnabled": false,
+            "serviceAccountsEnabled": true,
+            "redirectUris": [
+                "http://localhost:8081/*",
+                "http://localhost:3000/*"
+            ],
+            "webOrigins": [
+                "http://localhost:8081",
+                "http://localhost:3000"
+            ],
+            "protocol": "openid-connect",
+            "attributes": {
+                "access.token.lifespan": "3600",
+                "pkce.code.challenge.method": "S256"
+            }
+        }
+    ],
+    "users": [
+        {
+            "username": "admin",
+            "enabled": true,
+            "email": "admin@example.com",
+            "firstName": "Admin",
+            "lastName": "User",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "admin123",
+                    "temporary": false
+                }
+            ],
+            "realmRoles": [
+                "ADMIN"
+            ]
+        },
+        {
+            "username": "teacher",
+            "enabled": true,
+            "email": "teacher@example.com",
+            "firstName": "Teacher",
+            "lastName": "User",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "teacher123",
+                    "temporary": false
+                }
+            ],
+            "realmRoles": [
+                "TEACHER"
+            ]
+        },
+        {
+            "username": "student",
+            "enabled": true,
+            "email": "student@example.com",
+            "firstName": "Student",
+            "lastName": "User",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "student123",
+                    "temporary": false
+                }
+            ],
+            "realmRoles": [
+                "STUDENT"
+            ]
+        }
+    ]
+}
