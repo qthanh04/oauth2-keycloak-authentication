@@ -1,8 +1,11 @@
 package com.tool.oauth2keycloakauthentication.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.tool.oauth2keycloakauthentication.entity.enums.ClassStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -95,10 +98,18 @@ public class ClassEntity extends BaseEntity {
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
+    @Builder
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ScheduleSlot {
         private String dayOfWeek; // MONDAY, TUESDAY, etc.
         private String startTime;
         private String endTime;
         private String subject;
+        private String weekPattern; // ALL, ODD, EVEN, SPECIFIC
+        private String effectiveFrom; // Start date
+        private String effectiveTo; // End date
+        private String room; // Room override
+        private String note; // Additional notes
     }
 }

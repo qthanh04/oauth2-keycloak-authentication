@@ -8,6 +8,7 @@ import com.tool.oauth2keycloakauthentication.exception.DuplicateResourceExceptio
 import com.tool.oauth2keycloakauthentication.exception.ResourceNotFoundException;
 import com.tool.oauth2keycloakauthentication.repository.StudentRepository;
 import com.tool.oauth2keycloakauthentication.service.IStudentService;
+import com.tool.oauth2keycloakauthentication.service.KeycloakService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -33,6 +34,7 @@ public class StudentServiceImpl implements IStudentService {
 
     private final StudentRepository studentRepository;
     private final ModelMapper modelMapper;
+    private final KeycloakService keycloakService;
 
     @Override
     @Transactional
@@ -53,6 +55,36 @@ public class StudentServiceImpl implements IStudentService {
 
         StudentEntity entity = modelMapper.map(request, StudentEntity.class);
         entity.setStatus(StudentStatus.ACTIVE);
+
+        // Create Keycloak user if requested (default is true)
+        Boolean createLoginAccount = request.getCreateLoginAccount();
+        if (createLoginAccount != null && createLoginAccount) {
+            log.info("[StudentServiceImpl.create] Creating Keycloak login account for student: {}",
+                    request.getStudentCode());
+
+            KeycloakService.KeycloakUserCreationResult keycloakResult = keycloakService.createStudentUser(
+                    request.getStudentCode(),
+                    request.getEmail(),
+                    request.getFirstName(),
+                    request.getLastName(),
+                    null // Auto-generate password
+            );
+
+            if (keycloakResult.isSuccess()) {
+                entity.setKeycloakUserId(keycloakResult.getKeycloakUserId());
+                entity.setKeycloakUsername(keycloakResult.getUsername());
+                entity.setHasLoginAccount(true);
+                log.info("[StudentServiceImpl.create] Keycloak user created successfully. Username: {}, Password: {}",
+                        keycloakResult.getUsername(), keycloakResult.getGeneratedPassword());
+            } else {
+                log.warn("[StudentServiceImpl.create] Failed to create Keycloak user: {}",
+                        keycloakResult.getErrorMessage());
+                // Continue creating student even if Keycloak fails
+                entity.setHasLoginAccount(false);
+            }
+        } else {
+            entity.setHasLoginAccount(false);
+        }
 
         StudentEntity saved = studentRepository.save(entity);
         log.info("[StudentServiceImpl.create] Student created successfully with ID: {}", saved.getId());
@@ -208,5 +240,37 @@ public class StudentServiceImpl implements IStudentService {
 
         // TODO: Implement CSV/Excel export logic
         throw new UnsupportedOperationException("Export not yet implemented");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StudentResponse findByKeycloakUserId(String keycloakUserId) {
+        log.info("[StudentServiceImpl.findByKeycloakUserId] Finding student by Keycloak user ID: {}", keycloakUserId);
+
+        StudentEntity student = studentRepository.findByKeycloakUserIdAndDeletedAtIsNull(keycloakUserId)
+                .orElseThrow(() -> {
+                    log.error("[StudentServiceImpl.findByKeycloakUserId] Student not found with Keycloak ID: {}",
+                            keycloakUserId);
+                    return new ResourceNotFoundException("Student", "keycloakUserId", keycloakUserId);
+                });
+
+        StudentResponse response = modelMapper.map(student, StudentResponse.class);
+        response.setFullName(student.getFullName());
+        return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<com.tool.oauth2keycloakauthentication.dto.response.ClassResponse> getEnrolledClasses(UUID studentId) {
+        log.info("[StudentServiceImpl.getEnrolledClasses] Getting classes for student: {}", studentId);
+
+        StudentEntity student = studentRepository.findById(studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Student", "id", studentId));
+
+        return student.getStudentClasses().stream()
+                .filter(sc -> sc.getDeletedAt() == null && sc.getClassEntity().getDeletedAt() == null)
+                .map(sc -> modelMapper.map(sc.getClassEntity(),
+                        com.tool.oauth2keycloakauthentication.dto.response.ClassResponse.class))
+                .toList();
     }
 }

@@ -54,4 +54,7 @@ public class CreateStudentRequest {
     private LocalDate enrollmentDate;
 
     private StudentStatus status;
+
+    // Flag to indicate whether to create a Keycloak login account for this student
+    private Boolean createLoginAccount = true; // Default to true
 }

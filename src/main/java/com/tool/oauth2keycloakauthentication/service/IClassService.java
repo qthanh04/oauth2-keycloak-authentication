@@ -55,4 +55,9 @@ public interface IClassService {
      * Remove student from class
      */
     void removeStudent(UUID classId, UUID studentId);
+
+    /**
+     * Find classes by student ID
+     */
+    List<ClassResponse> findByStudentId(UUID studentId);
 }

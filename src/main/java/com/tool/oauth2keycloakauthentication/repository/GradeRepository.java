@@ -35,7 +35,8 @@ public interface GradeRepository extends JpaRepository<GradeEntity, UUID> {
     @Query("SELECT g FROM GradeEntity g " +
             "JOIN FETCH g.student s " +
             "JOIN FETCH g.assessment a " +
-            "WHERE a.classEntity.id = :classId AND g.deletedAt IS NULL " +
+            "JOIN FETCH a.classEntity c " +
+            "WHERE c.id = :classId AND g.deletedAt IS NULL " +
             "ORDER BY s.lastName, s.firstName")
     List<GradeEntity> findByClassIdWithDetails(@Param("classId") UUID classId);
 
@@ -45,6 +46,7 @@ public interface GradeRepository extends JpaRepository<GradeEntity, UUID> {
     @Query("SELECT g FROM GradeEntity g " +
             "JOIN FETCH g.student s " +
             "JOIN FETCH g.assessment a " +
+            "JOIN FETCH a.classEntity c " +
             "WHERE a.id = :assessmentId AND g.deletedAt IS NULL " +
             "ORDER BY s.lastName, s.firstName")
     List<GradeEntity> findByAssessmentIdWithDetails(@Param("assessmentId") UUID assessmentId);

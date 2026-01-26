@@ -41,6 +41,11 @@ public class StudentResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    // Keycloak authentication fields
+    private String keycloakUserId;
+    private String keycloakUsername;
+    private Boolean hasLoginAccount;
+
     /**
      * Convert entity to response DTO
      */

@@ -1,4 +1,4 @@
-# 🎓 Student Management System
+x# 🎓 Student Management System
 
 > A comprehensive web-based student management system with OAuth 2.0 authentication using Keycloak, Spring Boot backend, and PostgreSQL database.
 
@@ -199,7 +199,7 @@ This system provides a comprehensive solution for managing students, teachers, c
 - Grade distribution charts
 - Export to PDF/Excel
 
----
+--xx
 
 ## 🚀 Quick Start
 

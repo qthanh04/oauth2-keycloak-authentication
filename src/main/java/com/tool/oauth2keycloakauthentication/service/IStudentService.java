@@ -36,6 +36,11 @@ public interface IStudentService {
     StudentResponse findById(UUID id);
 
     /**
+     * Find student by Keycloak User ID (for current authenticated student)
+     */
+    StudentResponse findByKeycloakUserId(String keycloakUserId);
+
+    /**
      * Find all students with pagination and filtering
      */
     Page<StudentResponse> findAll(String search, StudentStatus status, Pageable pageable);
@@ -48,5 +53,13 @@ public interface IStudentService {
     /**
      * Export students to CSV/Excel
      */
+    /**
+     * Export students to CSV/Excel
+     */
     byte[] export(String search, StudentStatus status, String format);
+
+    /**
+     * Get classes enrolled by student
+     */
+    List<com.tool.oauth2keycloakauthentication.dto.response.ClassResponse> getEnrolledClasses(UUID studentId);
 }

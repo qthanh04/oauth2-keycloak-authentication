@@ -104,6 +104,12 @@
             <version>5.9</version>
         </dependency>
 
+        <!-- Keycloak Admin Client for user management -->
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-admin-client</artifactId>
+            <version>26.0.0</version>
+        </dependency>
 
     </dependencies>
 

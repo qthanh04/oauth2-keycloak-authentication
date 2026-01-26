@@ -14,8 +14,11 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -52,7 +55,6 @@ public class StudentController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
-
     public ResponseEntity<StudentResponse> createStudent(@Valid @RequestBody StudentRequest request) {
         StudentResponse student = studentService.create(request);
         return ResponseEntity.ok(student);
@@ -60,7 +62,6 @@ public class StudentController {
 
     @PatchMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-
     public ResponseEntity<StudentResponse> updateStudent(
             @PathVariable UUID id,
             @Valid @RequestBody StudentRequest request) {
@@ -71,8 +72,41 @@ public class StudentController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN')")
-
     public void deleteStudent(@PathVariable UUID id) {
         studentService.delete(id);
+    }
+    /**
+     * Get current authenticated student's profile using Keycloak User ID from JWT
+     * token.
+     * This endpoint allows students to retrieve their own profile information.
+     *
+     * @param jwt JWT token containing the Keycloak user ID in the 'sub' claim
+     * @return Student profile information
+     */
+    @GetMapping("/me")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<StudentResponse> getCurrentStudent(@AuthenticationPrincipal Jwt jwt) {
+        // Extract Keycloak User ID from JWT token's 'sub' claim
+        String keycloakUserId = jwt.getSubject();
+
+        // Find student by Keycloak User ID
+        StudentResponse student = studentService.findByKeycloakUserId(keycloakUserId);
+
+        return ResponseEntity.ok(student);
+    }
+
+    /**
+     * Get classes enrolled by current student
+     */
+    @GetMapping("/me/classes")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<List<com.tool.oauth2keycloakauthentication.dto.response.ClassResponse>> getMyClasses(
+            @AuthenticationPrincipal Jwt jwt) {
+        String keycloakUserId = jwt.getSubject();
+        StudentResponse student = studentService.findByKeycloakUserId(keycloakUserId);
+
+        List<com.tool.oauth2keycloakauthentication.dto.response.ClassResponse> classes = studentService
+                .getEnrolledClasses(student.getId());
+        return ResponseEntity.ok(classes);
     }
 }

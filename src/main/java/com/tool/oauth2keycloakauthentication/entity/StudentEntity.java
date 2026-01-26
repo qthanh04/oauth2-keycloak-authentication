@@ -19,6 +19,7 @@ import java.util.List;
 @Table(name = "students", indexes = {
         @Index(name = "idx_students_code", columnList = "student_code"),
         @Index(name = "idx_students_email", columnList = "email"),
+        @Index(name = "idx_students_keycloak_user_id", columnList = "keycloak_user_id"),
         @Index(name = "idx_students_active", columnList = "id", unique = false)
 })
 @Data
@@ -33,6 +34,25 @@ public class StudentEntity extends BaseEntity {
      */
     @Column(name = "user_id", length = 255, nullable = true)
     private String userId;
+
+    /**
+     * Keycloak User ID for student login
+     * Links this student record to a Keycloak user in the student-management realm
+     */
+    @Column(name = "keycloak_user_id", unique = true, length = 255)
+    private String keycloakUserId;
+
+    /**
+     * Keycloak username (usually lowercase student code)
+     */
+    @Column(name = "keycloak_username", length = 100)
+    private String keycloakUsername;
+
+    /**
+     * Indicates whether this student has a login account in Keycloak
+     */
+    @Column(name = "has_login_account", nullable = false)
+    private Boolean hasLoginAccount = false;
 
     @Column(name = "student_code", unique = true, nullable = false, length = 50)
     private String studentCode;

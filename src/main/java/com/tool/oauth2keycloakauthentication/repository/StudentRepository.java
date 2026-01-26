@@ -34,6 +34,11 @@ public interface StudentRepository extends JpaRepository<StudentEntity, UUID>, J
     Optional<StudentEntity> findByEmailAndDeletedAtIsNull(String email);
 
     /**
+     * Find student by Keycloak User ID
+     */
+    Optional<StudentEntity> findByKeycloakUserIdAndDeletedAtIsNull(String keycloakUserId);
+
+    /**
      * Find all students with pagination (excluding deleted)
      */
     Page<StudentEntity> findByDeletedAtIsNull(Pageable pageable);

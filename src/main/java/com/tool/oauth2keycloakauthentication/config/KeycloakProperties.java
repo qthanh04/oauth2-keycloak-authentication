@@ -47,4 +47,14 @@ public class KeycloakProperties {
      * Userinfo endpoint URI (e.g., "http://localhost:8080/realms/student-management/protocol/openid-connect/userinfo")
      */
     private String userinfoUri;
+
+    /**
+     * Keycloak admin username for admin API access
+     */
+    private String adminUsername;
+
+    /**
+     * Keycloak admin password for admin API access
+     */
+    private String adminPassword;
 }

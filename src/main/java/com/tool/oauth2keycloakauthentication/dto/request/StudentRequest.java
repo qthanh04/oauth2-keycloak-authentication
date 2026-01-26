@@ -52,4 +52,10 @@ public class StudentRequest {
 
     @NotNull(message = "Enrollment date is required")
     private LocalDate enrollmentDate;
+
+    /**
+     * Flag to indicate whether to create a Keycloak login account for this student.
+     * Default: true (create account automatically)
+     */
+    private Boolean createLoginAccount = true;
 }

@@ -20,30 +20,12 @@ import java.util.UUID;
 @Repository
 public interface ClassRepository extends JpaRepository<ClassEntity, UUID>, JpaSpecificationExecutor<ClassEntity> {
 
-    /**
-     * Find class by class code
-     */
-    Optional<ClassEntity> findByClassCodeAndDeletedAtIsNull(String classCode);
 
     /**
      * Find all classes with pagination (excluding deleted)
      */
     Page<ClassEntity> findByDeletedAtIsNull(Pageable pageable);
 
-    /**
-     * Find classes by academic year
-     */
-    List<ClassEntity> findByAcademicYear_IdAndDeletedAtIsNull(UUID academicYearId);
-
-    /**
-     * Find classes by semester
-     */
-    List<ClassEntity> findBySemester_IdAndDeletedAtIsNull(UUID semesterId);
-
-    /**
-     * Find classes by teacher
-     */
-    List<ClassEntity> findByTeacher_IdAndDeletedAtIsNull(UUID teacherId);
 
     /**
      * Prevent N+1: Find class by ID with teacher and students
@@ -63,4 +45,18 @@ public interface ClassRepository extends JpaRepository<ClassEntity, UUID>, JpaSp
      * Check if class code exists
      */
     boolean existsByClassCodeAndDeletedAtIsNull(String classCode);
+
+    /**
+     * Find classes by student ID with all details
+     */
+    @Query("SELECT DISTINCT c FROM ClassEntity c " +
+            "JOIN FETCH c.teacher t " +
+            "JOIN FETCH c.academicYear ay " +
+            "JOIN FETCH c.semester s " +
+            "JOIN c.studentClasses sc " +
+            "WHERE sc.student.id = :studentId " +
+            "AND c.deletedAt IS NULL " +
+            "AND sc.deletedAt IS NULL " +
+            "ORDER BY c.createdAt DESC")
+    List<ClassEntity> findByStudentIdWithDetails(@Param("studentId") UUID studentId);
 }
